@@ -1,316 +1,113 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Valygy v1.0.2 | Save anything, from anywhere.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --bg-light: #f4f4f6;
-            --bg-card: #ffffff;
-            --text-dark: #0d0d0d;
-            --text-muted: #555555;
-            --accent-grey: #d1d1d6;
-            --border-color: #1a1a1a;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-light);
-            color: var(--text-dark);
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .bg-decor { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-
-        .diag-shape {
-            position: absolute;
-            background: linear-gradient(135deg, #e2e2e7 0%, #d2d2da 100%);
-            transform: rotate(-35deg);
-            opacity: 0.65;
-        }
-        .shape-1 { width: 300px; height: 900px; top: -150px; right: 15%; }
-        .shape-2 { width: 200px; height: 800px; top: -100px; right: 5%; opacity: 0.45; }
-        .shape-3 { width: 450px; height: 450px; bottom: -200px; left: -100px; transform: rotate(45deg); opacity: 0.35; }
-
-        .corner-top-left { position: absolute; top: 0; left: 0; width: 180px; height: 180px; overflow: hidden; }
-        .corner-top-left::before { content: ''; position: absolute; top: -120px; left: -120px; width: 200px; height: 200px; background: var(--text-dark); transform: rotate(45deg); }
-        .corner-top-left::after { content: ''; position: absolute; top: -95px; left: -95px; width: 190px; height: 190px; border: 6px solid var(--text-dark); background: transparent; transform: rotate(45deg); }
-
-        .corner-bottom-right { position: absolute; bottom: 0; right: 0; width: 180px; height: 180px; overflow: hidden; }
-        .corner-bottom-right::before { content: ''; position: absolute; bottom: -120px; right: -120px; width: 200px; height: 200px; background: var(--text-dark); transform: rotate(45deg); }
-        .corner-bottom-right::after { content: ''; position: absolute; bottom: -95px; right: -95px; width: 190px; height: 190px; border: 6px solid var(--text-dark); background: transparent; transform: rotate(45deg); }
-
-        .dots { position: absolute; width: 90px; height: 60px; background-image: radial-gradient(var(--text-dark) 1.5px, transparent 1.5px); background-size: 15px 15px; opacity: 0.75; }
-        .dots-tl { top: 24px; right: 20px; }
-        .dots-bl { bottom: 24px; left: 20px; }
-
-        .tech-line { position: absolute; height: 2px; background-color: var(--text-dark); opacity: 0.5; }
-        .tl-top { top: 50px; left: 22%; width: 150px; }
-        .tl-bottom { bottom: 60px; left: 30%; width: 280px; }
-
-        .stripes { position: absolute; display: flex; gap: 5px; transform: skewX(-35deg); }
-        .stripes span { width: 8px; height: 12px; background: var(--text-dark); opacity: 0.5; }
-        .st-top { top: 45px; left: calc(22% + 160px); }
-        .st-bottom { bottom: 55px; left: calc(30% + 290px); }
-
-        .star-field { position: absolute; inset: 0; width: 100%; height: 100%; }
-        .star {
-            position: absolute; fill: #0d0d0d; opacity: 0.75;
-            will-change: transform, opacity;
-            animation: floatStar var(--dur, 12s) ease-in-out infinite alternate,
-                       spinStar var(--spin, 20s) linear infinite;
-            animation-delay: var(--delay, 0s);
-        }
-        .s1 { width: 22px; height: 22px; top: 14%; left: 8%; --dur: 9s; --spin: 18s; }
-        .s2 { width: 30px; height: 30px; top: 20%; left: 28%; --dur: 11s; --spin: 25s; --delay: -2s; opacity: 0.9; }
-        .s3 { width: 18px; height: 18px; top: 32%; right: 7%; --dur: 8s; --spin: 15s; --delay: -1s; }
-        .s4 { width: 26px; height: 26px; bottom: 12%; right: 11%; --dur: 13s; --spin: 22s; --delay: -4s; }
-        .s5 { width: 16px; height: 16px; bottom: 24%; left: 6%; --dur: 10s; --spin: 16s; --delay: -3s; }
-        .s6 { width: 20px; height: 20px; top: 48%; left: 18%; --dur: 12s; --spin: 28s; --delay: -5s; opacity: 0.55; }
-        .s7 { width: 14px; height: 14px; top: 60%; right: 22%; --dur: 7.5s; --spin: 14s; --delay: -2.5s; opacity: 0.65; }
-        .s8 { width: 24px; height: 24px; bottom: 8%; left: 36%; --dur: 14s; --spin: 30s; --delay: -6s; opacity: 0.6; }
-        .s9 { width: 12px; height: 12px; top: 8%; right: 38%; --dur: 6.5s; --spin: 12s; --delay: -1.5s; opacity: 0.8; }
-        .s10 { width: 19px; height: 19px; bottom: 40%; right: 4%; --dur: 10.5s; --spin: 20s; --delay: -3.5s; opacity: 0.7; }
-
-        @keyframes floatStar {
-            0% { transform: translate(0px, 0px) scale(1); opacity: 0.55; }
-            50% { opacity: 0.95; }
-            100% { transform: translate(18px, -24px) scale(1.25); opacity: 0.65; }
-        }
-        @keyframes spinStar {
-            0% { rotate: 0deg; }
-            100% { rotate: 360deg; }
-        }
-
-        header, main, footer { position: relative; z-index: 50; }
-
-        .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 70px 20px 30px; text-align: center; }
-
-        .logo-banner {
-            display: flex; align-items: center; justify-content: center; gap: 14px;
-            margin-bottom: 12px; flex-wrap: nowrap;
-            background: rgba(244, 244, 246, 0.65); padding: 6px 12px; border-radius: 8px;
-        }
-
-        .v-logo { width: 85px; height: 85px; flex-shrink: 0; display: block; }
-        .divider-vertical { width: 2px; height: 64px; background-color: var(--text-dark); flex-shrink: 0; }
-
-        .brand-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2rem, 5.5vw, 4rem);
-            font-weight: 900; color: #0d0d0d; line-height: 1.1;
-            letter-spacing: -0.02em; display: block;
-        }
-
-        .version-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
-        .version-line { width: 55px; height: 2px; background-color: var(--text-dark); }
-        .version-badge {
-            background-color: var(--text-dark); color: #ffffff;
-            font-family: 'Orbitron', sans-serif; font-weight: 700;
-            font-size: 0.85rem; padding: 4px 20px;
-            transform: skewX(-18deg); letter-spacing: 0.06em;
-        }
-        .version-badge span { display: inline-block; transform: skewX(18deg); }
-        .tagline { font-size: clamp(0.9rem, 1.8vw, 1.15rem); font-weight: 500; color: #1a1a1a; letter-spacing: 0.03em; margin-bottom: 35px; }
-
-        .links-container { max-width: 1050px; width: 90%; margin: 0 auto 55px; }
-        .section-label {
-            font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-muted);
-            margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
-        }
-        .section-label::after { content: ''; flex: 1; height: 1.5px; background: var(--accent-grey); }
-
-        .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
-        .portal-card {
-            background: var(--bg-card); border: 2px solid var(--border-color);
-            padding: 20px 22px; text-decoration: none; color: var(--text-dark);
-            position: relative; display: flex; flex-direction: column; justify-content: space-between;
-            transition: all 0.25s ease; box-shadow: 6px 6px 0px rgba(13, 13, 13, 0.12);
-        }
-        .portal-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 5px; height: 100%;
-            background: var(--text-dark); transform: scaleY(0); transform-origin: bottom; transition: transform 0.25s ease;
-        }
-        .portal-card:hover { transform: translate(-4px, -4px); box-shadow: 10px 10px 0px var(--text-dark); background: #0d0d0d; color: #ffffff; }
-        .portal-card:hover::before { transform: scaleY(1); background: #ffffff; }
-
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .card-tag { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; padding: 3px 8px; border: 1.5px solid currentColor; }
-        .card-arrow { font-size: 1.1rem; font-weight: bold; transition: transform 0.2s ease; }
-        .portal-card:hover .card-arrow { transform: translate(3px, -3px); }
-        .card-title { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
-        .card-desc { font-size: 0.85rem; opacity: 0.8; line-height: 1.45; }
-
-        footer { text-align: center; padding: 20px; font-size: 0.78rem; color: var(--text-muted); font-family: 'Orbitron', sans-serif; letter-spacing: 0.08em; }
-
-        @media (max-width: 768px) {
-            .corner-top-left, .corner-bottom-right { width: 90px; height: 90px; }
-            .corner-top-left::before { top: -140px; left: -140px; width: 180px; height: 180px; }
-            .corner-top-left::after { top: -120px; left: -120px; width: 170px; height: 170px; border-width: 4px; }
-            .corner-bottom-right::before { bottom: -140px; right: -140px; width: 180px; height: 180px; }
-            .corner-bottom-right::after { bottom: -120px; right: -120px; width: 170px; height: 170px; border-width: 4px; }
-            .tech-line, .stripes { display: none; }
-            .dots-tl { top: 15px; right: 15px; transform: scale(0.75); transform-origin: top right; }
-            .dots-bl { bottom: 15px; left: 15px; transform: scale(0.75); transform-origin: bottom left; }
-            .hero { padding: 55px 15px 25px; }
-            .logo-banner { gap: 10px; padding: 4px 8px; }
-            .v-logo { width: 60px; height: 60px; }
-            .divider-vertical { height: 45px; }
-            .brand-title { font-size: 2rem; }
-            .star { opacity: 0.5; }
-            .s2 { width: 22px; height: 22px; }
-            .s4 { width: 18px; height: 18px; }
-            .s8 { width: 16px; height: 16px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) { .star { animation: none; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valygy v1.0.2 | Save anything, from anywhere.</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg-light:#f4f4f6;--text-dark:#0d0d0d;--text-muted:#555;--accent-grey:#d1d1d6;--border-color:#1a1a1a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg-light);color:var(--text-dark);min-height:100vh;overflow-x:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.bg-decor{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.diag-shape{position:absolute;background:linear-gradient(135deg,#e2e2e7,#d2d2da);transform:rotate(-35deg);opacity:.65}
+.shape-1{width:300px;height:900px;top:-150px;right:15%}
+.shape-2{width:200px;height:800px;top:-100px;right:5%;opacity:.45}
+.shape-3{width:450px;height:450px;bottom:-200px;left:-100px;transform:rotate(45deg);opacity:.35}
+.corner-top-left,.corner-bottom-right{position:absolute;width:180px;height:180px;overflow:hidden}
+.corner-top-left{top:0;left:0}.corner-bottom-right{bottom:0;right:0}
+.corner-top-left::before,.corner-top-left::after,.corner-bottom-right::before,.corner-bottom-right::after{content:'';position:absolute;width:200px;height:200px;transform:rotate(45deg)}
+.corner-top-left::before{top:-120px;left:-120px;background:var(--text-dark)}
+.corner-top-left::after{top:-95px;left:-95px;width:190px;height:190px;border:6px solid var(--text-dark)}
+.corner-bottom-right::before{bottom:-120px;right:-120px;background:var(--text-dark)}
+.corner-bottom-right::after{bottom:-95px;right:-95px;width:190px;height:190px;border:6px solid var(--text-dark)}
+.dots{position:absolute;width:90px;height:60px;background-image:radial-gradient(var(--text-dark) 1.5px,transparent 1.5px);background-size:15px 15px;opacity:.75}
+.dots-tl{top:24px;right:20px}.dots-bl{bottom:24px;left:20px}
+.tech-line{position:absolute;height:2px;background:var(--text-dark);opacity:.5}
+.tl-top{top:50px;left:22%;width:150px}.tl-bottom{bottom:60px;left:30%;width:280px}
+.stripes{position:absolute;display:flex;gap:5px;transform:skewX(-35deg)}
+.stripes span{width:8px;height:12px;background:var(--text-dark);opacity:.5}
+.st-top{top:45px;left:calc(22% + 160px)}.st-bottom{bottom:55px;left:calc(30% + 290px)}
+.star{position:absolute;fill:#0d0d0d;opacity:.75;animation:floatStar var(--dur) ease-in-out infinite alternate,spinStar var(--spin) linear infinite;animation-delay:var(--delay,0s)}
+@keyframes floatStar{0%{transform:translate(0,0) scale(1);opacity:.55}50%{opacity:.95}100%{transform:translate(18px,-24px) scale(1.25);opacity:.65}}
+@keyframes spinStar{to{rotate:360deg}}
+header,main,footer{position:relative;z-index:50}
+.hero{display:flex;flex-direction:column;align-items:center;padding:70px 20px 30px;text-align:center}
+.logo-banner{display:flex;align-items:center;gap:14px;margin-bottom:12px;background:rgba(244,244,246,.65);padding:6px 12px;border-radius:8px}
+.v-logo{width:85px;height:85px;flex-shrink:0}
+.divider-vertical{width:2px;height:64px;background:var(--text-dark)}
+.brand-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,5.5vw,4rem);font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.version-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.version-line{width:55px;height:2px;background:var(--text-dark)}
+.version-badge{background:var(--text-dark);color:#fff;font:700 .85rem 'Orbitron',sans-serif;padding:4px 20px;transform:skewX(-18deg);letter-spacing:.06em}
+.version-badge span{display:inline-block;transform:skewX(18deg)}
+.tagline{font-size:clamp(.9rem,1.8vw,1.15rem);font-weight:500;color:#1a1a1a;letter-spacing:.03em;margin-bottom:20px}
+.links-container{max-width:760px;width:90%;margin:0 auto 55px}
+.section-label{font:700 .75rem 'Orbitron',sans-serif;text-transform:uppercase;letter-spacing:.15em;color:var(--text-muted);margin:28px 0 16px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:'';flex:1;height:1.5px;background:var(--accent-grey)}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:14px}
+.portal-card{aspect-ratio:1;background:#fff;border:2px solid var(--border-color);color:var(--text-dark);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center;font:700 .62rem/1.3 'Orbitron',sans-serif;box-shadow:5px 5px 0 rgba(13,13,13,.12);transition:.25s}
+.portal-card svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.portal-card:active,.portal-card:focus-visible{background:#0d0d0d;color:#fff}
+@media(hover:hover){.portal-card:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--text-dark);background:#0d0d0d;color:#fff}}
+footer{text-align:center;padding:20px;font:.78rem 'Orbitron',sans-serif;color:var(--text-muted);letter-spacing:.08em}
+@media(max-width:768px){
+.corner-top-left,.corner-bottom-right{width:90px;height:90px}
+.corner-top-left::before{top:-140px;left:-140px;width:180px;height:180px}
+.corner-top-left::after{top:-120px;left:-120px;width:170px;height:170px;border-width:4px}
+.corner-bottom-right::before{bottom:-140px;right:-140px;width:180px;height:180px}
+.corner-bottom-right::after{bottom:-120px;right:-120px;width:170px;height:170px;border-width:4px}
+.tech-line,.stripes{display:none}
+.dots-tl{top:15px;right:15px;transform:scale(.75);transform-origin:top right}
+.dots-bl{bottom:15px;left:15px;transform:scale(.75);transform-origin:bottom left}
+.hero{padding:55px 15px 10px}.logo-banner{gap:10px;padding:4px 8px}
+.v-logo{width:60px;height:60px}.divider-vertical{height:45px}.star{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.star{animation:none}}
+</style>
 </head>
 <body>
-
-    <div class="bg-decor">
-        <div class="diag-shape shape-1"></div>
-        <div class="diag-shape shape-2"></div>
-        <div class="diag-shape shape-3"></div>
-        <div class="corner-top-left"></div>
-        <div class="corner-bottom-right"></div>
-        <div class="dots dots-tl"></div>
-        <div class="dots dots-bl"></div>
-        <div class="tech-line tl-top"></div>
-        <div class="stripes st-top"><span></span><span></span><span></span></div>
-        <div class="tech-line tl-bottom"></div>
-        <div class="stripes st-bottom"><span></span><span></span><span></span></div>
-
-        <div class="star-field">
-            <svg class="star s1" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s2" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s3" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s4" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s5" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s6" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s7" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s8" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s9" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-            <svg class="star s10" viewBox="0 0 24 24"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"/></svg>
-        </div>
-    </div>
-
-    <header class="hero">
-        <div class="logo-banner">
-            <svg class="v-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M55 10 L58 20 L68 23 L58 26 L55 36 L52 26 L42 23 L52 20 Z" fill="#0d0d0d"/>
-                <path d="M22 35 L45 92 L62 52 L52 35 L45 68 L32 35 Z" fill="#0d0d0d"/>
-                <path d="M65 35 L95 28 C102 27 104 34 98 38 L64 54 Z" fill="#0d0d0d"/>
-                <path d="M8 78 C2 88 18 96 42 91 C30 92 16 88 20 80 C22 75 34 72 44 71 C24 71 12 73 8 78 Z" fill="#0d0d0d"/>
-                <path d="M96 28 C102 26 106 31 100 38 C94 44 82 52 72 58 C85 49 94 39 93 34 C92 31 86 32 80 34 Z" fill="#0d0d0d"/>
-                <path d="M22 66 L23.5 70.5 L28 72 L23.5 73.5 L22 78 L20.5 73.5 L16 72 L20.5 70.5 Z" fill="#0d0d0d"/>
-            </svg>
-
-            <div class="divider-vertical"></div>
-            <h1 class="brand-title">Valygy</h1>
-        </div>
-
-        <div class="version-row">
-            <div class="version-line"></div>
-            <div class="version-badge"><span>v1.0.2</span></div>
-            <div class="version-line"></div>
-        </div>
-
-        <p class="tagline">Save anything, from anywhere.</p>
-    </header>
-
-    <main class="links-container">
-        <div class="section-label">// SYSTEM DIRECTORY &amp; PORTALS</div>
-
-        <div class="portal-grid">
-            <a href="https://v4l3n.web.id" target="_blank" class="portal-card">
-                <div class="card-header">
-                    <span class="card-tag">UTILITY // 01</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-                <div>
-                    <h2 class="card-title">Web Gabrut#1</h2>
-                    <p class="card-desc">Pusat dokumentasi proyek, showcase karya, dan profil utama.</p>
-                </div>
-            </a>
-
-            <a href="https://api-val.devs.dev" target="_blank" class="portal-card">
-                <div class="card-header">
-                    <span class="card-tag">BLOG // 02</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-                <div>
-                    <h2 class="card-title">Rest Api</h2>
-                    <p class="card-desc">Web Rest Api, tutorial, Endpoint Lengkap Untuk Kebutuhan Bot WhatsApp Dan Lain Lainnya.</p>
-                </div>
-            </a>
-
-            <a href="https://example.com" target="_blank" class="portal-card">
-                <div class="card-header">
-                    <span class="card-tag">TOOLS // 03</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-                <div>
-                    <h2 class="card-title">Web Utilities</h2>
-                    <p class="card-desc">Kumpulan tools ringan, generator, dan utilitas harian berbasis web.</p>
-                </div>
-            </a>
-
-            <a href="https://example.com" target="_blank" class="portal-card">
-                <div class="card-header">
-                    <span class="card-tag">VAULT // 04</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-                <div>
-                    <h2 class="card-title">Cloud Storage</h2>
-                    <p class="card-desc">Penyimpanan file, arsip digital, dan repositori pribadi.</p>
-                </div>
-            </a>
-
-            <a href="https://example.com" target="_blank" class="portal-card">
-                <div class="card-header">
-                    <span class="card-tag">LAB // 05</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-                <div>
-                    <h2 class="card-title">Experimental UI</h2>
-                    <p class="card-desc">Ruang uji coba desain interaktif dan aplikasi eksperimental.</p>
-                </div>
-            </a>
-
-            <a href="https://example.com" target="_blank" class="portal-card">
-                <div class="card-header">
-                    <span class="card-tag">CONTACT // 06</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-                <div>
-                    <h2 class="card-title">Social Hub</h2>
-                    <p class="card-desc">Tautan langsung ke GitHub, Discord, X, dan channel komunikasi lainnya.</p>
-                </div>
-            </a>
-        </div>
-    </main>
-
-    <footer>
-        VALYGY SYSTEM &copy; <span id="year">2026</span> // ALL PORTALS OPERATIONAL
-    </footer>
-
-    <script>
-        document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
-
+<div class="bg-decor">
+<div class="diag-shape shape-1"></div><div class="diag-shape shape-2"></div><div class="diag-shape shape-3"></div>
+<div class="corner-top-left"></div><div class="corner-bottom-right"></div>
+<div class="dots dots-tl"></div><div class="dots dots-bl"></div>
+<div class="tech-line tl-top"></div><div class="stripes st-top"><span></span><span></span><span></span></div>
+<div class="tech-line tl-bottom"></div><div class="stripes st-bottom"><span></span><span></span><span></span></div>
+<svg class="star" viewBox="0 0 24 24" style="width:22px;height:22px;top:14%;left:8%;--dur:9s;--spin:18s;--delay:0s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:30px;height:30px;top:20%;left:28%;--dur:11s;--spin:25s;--delay:-2s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:18px;height:18px;top:32%;right:7%;--dur:8s;--spin:15s;--delay:-1s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:26px;height:26px;bottom:12%;right:11%;--dur:13s;--spin:22s;--delay:-4s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:16px;height:16px;bottom:24%;left:6%;--dur:10s;--spin:16s;--delay:-3s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:20px;height:20px;top:48%;left:18%;--dur:12s;--spin:28s;--delay:-5s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:14px;height:14px;top:60%;right:22%;--dur:7.5s;--spin:14s;--delay:-2.5s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:24px;height:24px;bottom:8%;left:36%;--dur:14s;--spin:30s;--delay:-6s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:12px;height:12px;top:8%;right:38%;--dur:6.5s;--spin:12s;--delay:-1.5s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg><svg class="star" viewBox="0 0 24 24" style="width:19px;height:19px;bottom:40%;right:4%;--dur:10.5s;--spin:20s;--delay:-3.5s"><path d="M12 0L14.5 9.500 24 12 14.500 14.500 12 24 9.500 14.500 0 12 9.500 9.500Z"/></svg>
+</div>
+<header class="hero">
+<div class="logo-banner"><svg class="v-logo" viewBox="0 0 120 120"><path d="M55 10 L58 20 L68 23 L58 26 L55 36 L52 26 L42 23 L52 20 Z" fill="#0d0d0d"/><path d="M22 35 L45 92 L62 52 L52 35 L45 68 L32 35 Z" fill="#0d0d0d"/><path d="M65 35 L95 28 C102 27 104 34 98 38 L64 54 Z" fill="#0d0d0d"/><path d="M8 78 C2 88 18 96 42 91 C30 92 16 88 20 80 C22 75 34 72 44 71 C24 71 12 73 8 78 Z" fill="#0d0d0d"/><path d="M96 28 C102 26 106 31 100 38 C94 44 82 52 72 58 C85 49 94 39 93 34 C92 31 86 32 80 34 Z" fill="#0d0d0d"/><path d="M22 66 L23.5 70.5 L28 72 L23.5 73.5 L22 78 L20.5 73.5 L16 72 L20.5 70.5 Z" fill="#0d0d0d"/></svg><div class="divider-vertical"></div><h1 class="brand-title">Valygy</h1></div>
+<div class="version-row"><div class="version-line"></div><div class="version-badge"><span>v1.0.2</span></div><div class="version-line"></div></div>
+<p class="tagline">Save anything, from anywhere.</p>
+</header>
+<main class="links-container">
+<div class="section-label">// SYSTEM DIRECTORY &amp; PORTALS</div><div class="portal-grid">
+<a class="portal-card" href="https://v4l3n.web.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/></svg>Utama</a>
+<a class="portal-card" href="https://codekuoval.vercel.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>Snippet</a>
+<a class="portal-card" href="https://valmsc.vercel.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Musik V1</a>
+<a class="portal-card" href="https://e.oval.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Anime &amp; Musik</a>
+<a class="portal-card" href="https://🗿.oval.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.5 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z"/></svg>Web Gabrut</a>
+<a class="portal-card" href="https://🇮🇩.oval.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H7v7l-3 2 3 2v7h2M15 3h2v7l3 2-3 2v7h-2"/></svg>Snippet &amp; API</a>
+<a class="portal-card" href="https://apioval.vercel.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.500h.1M7 17.500h.1"/></svg>REST API</a>
+<a class="portal-card" href="https://ov.xo.je" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Short Link</a>
+</div>
+<div class="section-label">// CONTACT</div><div class="portal-grid">
+<a class="portal-card" href="https://t.me/vlygy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L2 10l7 3 3 7zM9 13L22 2"/></svg>Telegram</a>
+<a class="portal-card" href="https://wa.me/message/YEOR2I7QLKEEC1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.500a8.500 8.500 0 01-12.500 7.500L3 21l2-5.500A8.500 8.500 0 1121 11.500z"/></svg>WhatsApp</a>
+<a class="portal-card" href="https://github.com/404oval" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.500"/><circle cx="6" cy="19" r="2.500"/><circle cx="18" cy="7" r="2.500"/><path d="M6 7.500v9M18 9.500c0 5-12 3-12 7"/></svg>GitHub</a>
+</div>
+<div class="section-label">// NPM</div><div class="portal-grid">
+<a class="portal-card" href="https://www.npmjs.com/package/@404oval/baileys" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Baileys V1</a>
+<a class="portal-card" href="https://www.npmjs.com/package/ovalxixi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Baileys V2</a>
+</div>
+<div class="section-label">// DOMAINS</div><div class="portal-grid">
+<a class="portal-card" href="https://valz.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg>valz<br>.my.id</a>
+<a class="portal-card" href="https://vl.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg>vl<br>.my.id</a>
+<a class="portal-card" href="https://oval.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg>oval<br>.my.id</a>
+<a class="portal-card" href="https://valenmanga.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg>valenmanga<br>.my.id</a>
+<a class="portal-card" href="https://valenmusik.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg>valenmusik<br>.my.id</a>
+<a class="portal-card" href="https://valenanime.my.id" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg>valenanime<br>.my.id</a>
+</div>
+</main>
+<footer>VALYGY SYSTEM &copy; 2026 // ALL PORTALS OPERATIONAL</footer>
 </body>
 </html>
